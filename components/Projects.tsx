@@ -1,26 +1,22 @@
-'use client';
-
-import { motion } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
 
-const containerVariants = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+interface Project {
+  name: string;
+  startDate: string;
+  startLabel: string;
+  endDate?: string;
+  endLabel?: string;
+  description: string;
+  contributions: string[];
+  tech: string[];
+}
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' as const } },
-};
-
-const projects = [
+const projects: Project[] = [
   {
     name: 'Accent Group Workstream',
-    period: '2025 — Present',
+    startDate: '2025',
+    startLabel: '2025',
+    endLabel: 'Present',
     description:
       "QA for the ANZ retail workstream serving shoppers of apparel, footwear, and accessories brands including Platypus, Skechers, Hype DC, and The Athlete's Foot. QC · Team of 7–10.",
     contributions: [
@@ -31,7 +27,10 @@ const projects = [
   },
   {
     name: 'Niteco – Global CMS Platforms',
-    period: '2021 — 2025',
+    startDate: '2021',
+    startLabel: '2021',
+    endDate: '2025',
+    endLabel: '2025',
     description:
       'Customizing popular CMS platforms into tailored websites for global brands, including Panasonic, HNK, and FF. QC · Team of 5–10.',
     contributions: [
@@ -42,7 +41,8 @@ const projects = [
   },
   {
     name: 'FTX ODC (NashTech partner) – InvestCloud',
-    period: '2021',
+    startDate: '2021',
+    startLabel: '2021',
     description:
       'InvestCloud, a global leader in wealth technology, driving digital transformation in the financial sector. QC · Team of 5–10.',
     contributions: [
@@ -53,7 +53,10 @@ const projects = [
   },
   {
     name: 'Sompo Insurance – P&C Platform',
-    period: '2019 — 2021',
+    startDate: '2019',
+    startLabel: '2019',
+    endDate: '2021',
+    endLabel: '2021',
     description:
       "A web application built by DXC to help Sompo Insurance agents (Malaysia, Indonesia P&C, and MapLife) efficiently sell property and casualty insurance contracts. QC · Team of 10–20.",
     contributions: [
@@ -66,45 +69,56 @@ const projects = [
 
 export default function Projects() {
   return (
-    <motion.ol
-      className="group/list space-y-12"
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.1 }}
-    >
+    <ol role="list" className="spotlight-list stagger-list space-y-10">
       {projects.map((project) => (
-        <motion.li
+        <li
           key={project.name}
-          variants={itemVariants}
-          className="group relative grid grid-cols-1 gap-1 transition-opacity duration-300 sm:grid-cols-[10rem_1fr] sm:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50"
+          className="spotlight-card scroll-reveal-item print-break-avoid -mx-4 grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4"
         >
-          <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition-colors duration-300 motion-reduce:transition-none lg:block lg:group-hover:bg-slate-800/50 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)]" />
-          <header className="relative z-10 mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
-            {project.period}
-          </header>
-          <div className="relative z-10">
-            <h3 className="font-medium leading-snug text-slate-200">{project.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">{project.description}</p>
-            <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-relaxed text-slate-400">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <time dateTime={project.startDate}>{project.startLabel}</time>
+            {project.endLabel && (
+              <>
+                {' — '}
+                {project.endDate ? (
+                  <time dateTime={project.endDate}>{project.endLabel}</time>
+                ) : (
+                  project.endLabel
+                )}
+              </>
+            )}
+          </p>
+          <div>
+            <h3 className="font-medium leading-snug text-[var(--fg-heading)]">
+              {project.name}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {project.description}
+            </p>
+            <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-relaxed text-muted-foreground">
               {project.contributions.map((point, i) => (
                 <li key={i}>{point}</li>
               ))}
             </ul>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <ul
+              role="list"
+              aria-label={`Technologies used in ${project.name}`}
+              className="tag-list mt-3"
+            >
               {project.tech.map((tech) => (
-                <Badge
-                  key={tech}
-                  variant="secondary"
-                  className="h-auto rounded-full bg-teal-400/10 px-3 py-1 text-xs font-medium text-teal-300"
-                >
-                  {tech}
-                </Badge>
+                <li key={tech}>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3 py-1 text-xs font-medium text-[var(--accent-text)]"
+                  >
+                    {tech}
+                  </Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
-        </motion.li>
+        </li>
       ))}
-    </motion.ol>
+    </ol>
   );
 }

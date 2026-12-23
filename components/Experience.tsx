@@ -1,28 +1,25 @@
-'use client';
-
-import { motion } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
 
-const containerVariants = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+interface Role {
+  id: string;
+  company: string;
+  title: string;
+  startDate: string;
+  startLabel: string;
+  endDate?: string;
+  endLabel: string;
+  highlights: string[];
+  tech: string[];
+}
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' as const } },
-};
-
-const roles = [
+const roles: Role[] = [
   {
     id: 'accent-group',
     company: 'Accent Group Limited – Offshore Team',
     title: 'Sr Quality Engineer',
-    period: '2025 — Present',
+    startDate: '2025',
+    startLabel: '2025',
+    endLabel: 'Present',
     highlights: [
       'Lead QA effort and strategy for the assigned workstream serving well-known apparel and footwear brands in the ANZ market.',
       "Establish and refine the testing workflow, recommending approaches that fit the project's specific context.",
@@ -34,7 +31,10 @@ const roles = [
     id: 'niteco',
     company: 'Niteco Ltd VN',
     title: 'Quality Engineer',
-    period: '2021 — 2025',
+    startDate: '2021',
+    startLabel: '2021',
+    endDate: '2025',
+    endLabel: '2025',
     highlights: [
       'Improved defect density by 20% using shift-left testing.',
       'Reduced testing time by 15% by creating comprehensive test plans.',
@@ -46,7 +46,10 @@ const roles = [
     id: 'nashtech',
     company: 'NashTech Vietnam (a division of Harvey Nash)',
     title: 'Quality Engineer',
-    period: 'MAR — DEC 2021',
+    startDate: '2021-03',
+    startLabel: 'MAR',
+    endDate: '2021-12',
+    endLabel: 'DEC 2021',
     highlights: [
       'Automated 50+ test cases, reducing manual testing effort by 30%.',
       'Collaborated with developers to reproduce and resolve high-priority defects, improving product stability.',
@@ -58,7 +61,10 @@ const roles = [
     id: 'dxc',
     company: 'DXC Vietnam',
     title: 'Professional Product Test',
-    period: '2018 — 2021',
+    startDate: '2018',
+    startLabel: '2018',
+    endDate: '2021',
+    endLabel: '2021',
     highlights: [
       'Implemented and maintained automation scripts, reducing testing effort by 20%.',
       'Enhanced defect resolution efficiency by working closely with DevOps engineers and developers.',
@@ -70,46 +76,49 @@ const roles = [
 
 export default function Experience() {
   return (
-    <motion.ol
-      className="group/list space-y-12"
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.1 }}
-    >
+    <ol role="list" className="spotlight-list stagger-list space-y-10">
       {roles.map((role) => (
-        <motion.li
+        <li
           key={role.id}
-          variants={itemVariants}
-          className="group relative grid grid-cols-1 gap-1 transition-opacity duration-300 sm:grid-cols-[10rem_1fr] sm:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50"
+          className="spotlight-card scroll-reveal-item print-break-avoid -mx-4 grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4"
         >
-          <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition-colors duration-300 motion-reduce:transition-none lg:block lg:group-hover:bg-slate-800/50 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)]" />
-          <header className="relative z-10 mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
-            {role.period}
-          </header>
-          <div className="relative z-10">
-            <h3 className="font-medium leading-snug text-slate-200">
-              {role.title} <span className="text-slate-400">· {role.company}</span>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <time dateTime={role.startDate}>{role.startLabel}</time>
+            {' — '}
+            {role.endDate ? (
+              <time dateTime={role.endDate}>{role.endLabel}</time>
+            ) : (
+              role.endLabel
+            )}
+          </p>
+          <div>
+            <h3 className="font-medium leading-snug text-[var(--fg-heading)]">
+              {role.title} <span className="text-muted-foreground">· {role.company}</span>
             </h3>
-            <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-relaxed text-slate-400">
+            <ul className="mt-2 list-disc space-y-2 pl-4 text-sm leading-relaxed text-muted-foreground">
               {role.highlights.map((point, i) => (
                 <li key={i}>{point}</li>
               ))}
             </ul>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <ul
+              role="list"
+              aria-label={`Technologies used at ${role.company}`}
+              className="tag-list mt-3"
+            >
               {role.tech.map((tech) => (
-                <Badge
-                  key={tech}
-                  variant="secondary"
-                  className="h-auto rounded-full bg-teal-400/10 px-3 py-1 text-xs font-medium text-teal-300"
-                >
-                  {tech}
-                </Badge>
+                <li key={tech}>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-3 py-1 text-xs font-medium text-[var(--accent-text)]"
+                  >
+                    {tech}
+                  </Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
-        </motion.li>
+        </li>
       ))}
-    </motion.ol>
+    </ol>
   );
 }
